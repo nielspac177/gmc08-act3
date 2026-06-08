@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistemas sobredimensionados y ajuste de curvas en cribado computacional de fármacos | gmc08_act3</title>
+<meta name="description" content="Estimación de parámetros farmacocinéticos mediante mínimos cuadrados: sistemas sobredimensionados y ajuste de curvas aplicados al cribado computacional de fármacos (F@armaTec en línea).">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script>
+window.MathJax = { tex: {inlineMath: [['\\(','\\)']], displayMath: [['$$','$$'],['\\[','\\]']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js" id="MathJax-script" async></script>
+<style>
+:root{
+  --bg:#f6f8fa; --surface:#ffffff; --ink:#0f172a; --muted:#475569; --line:#e2e8f0;
+  --teal:#0f766e; --teal-d:#0b5750; --blue:#2563eb; --red:#b91c1c; --amber:#b45309;
+  --accent-bg:#ecfdf5; --code-bg:#0f172a; --radius:14px;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Inter',system-ui,sans-serif;line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:860px;margin:0 auto;padding:0 20px}
+
+/* Header */
+header.hero{background:linear-gradient(135deg,#0b5750 0%,#0f766e 55%,#155e75 100%);color:#fff;padding:64px 0 56px;position:relative;overflow:hidden}
+header.hero::after{content:"";position:absolute;inset:0;background:radial-gradient(900px 300px at 80% -10%,rgba(255,255,255,.14),transparent);pointer-events:none}
+.eyebrow{font-size:.82rem;letter-spacing:.14em;text-transform:uppercase;font-weight:600;opacity:.9}
+header.hero h1{font-size:clamp(1.7rem,4.5vw,2.55rem);line-height:1.18;margin:.5rem 0 .8rem;font-weight:800;letter-spacing:-.02em}
+header.hero p.lede{font-size:1.08rem;max-width:640px;opacity:.95;margin:0 0 1.4rem}
+.meta{display:flex;flex-wrap:wrap;gap:8px 10px;font-size:.86rem}
+.meta span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.22);padding:5px 12px;border-radius:999px}
+
+/* Sticky nav */
+nav.toc{position:sticky;top:0;z-index:20;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.toc .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px 20px;scrollbar-width:thin}
+nav.toc a{font-size:.83rem;font-weight:600;color:var(--muted);white-space:nowrap;padding:6px 11px;border-radius:8px}
+nav.toc a:hover{background:var(--accent-bg);color:var(--teal-d);text-decoration:none}
+
+/* Sections */
+section{padding:46px 0;border-bottom:1px solid var(--line)}
+section:last-of-type{border-bottom:none}
+.tag{display:inline-block;font-size:.74rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--teal-d);background:var(--accent-bg);padding:4px 10px;border-radius:6px;margin-bottom:10px}
+h2{font-size:1.6rem;font-weight:800;letter-spacing:-.02em;margin:.1rem 0 1rem}
+h3{font-size:1.15rem;font-weight:700;margin:1.6rem 0 .6rem;color:var(--teal-d)}
+p{margin:.7rem 0;color:#1e293b}
+.muted{color:var(--muted)}
+strong{font-weight:700}
+
+/* Cards & callouts */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:22px 24px;box-shadow:var(--shadow);margin:18px 0}
+.callout{border-left:4px solid var(--teal);background:var(--accent-bg);padding:14px 18px;border-radius:0 10px 10px 0;margin:18px 0}
+.callout.warn{border-color:var(--amber);background:#fffbeb}
+.callout.q{border-color:var(--blue);background:#eff6ff}
+.callout h4{margin:.1rem 0 .4rem;font-size:.95rem;font-weight:700}
+
+/* Equation block */
+.eq{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 16px;overflow-x:auto;margin:14px 0}
+
+/* Figures */
+figure{margin:22px 0;text-align:center}
+figure img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);background:#fff}
+figcaption{font-size:.85rem;color:var(--muted);margin-top:8px;font-style:italic}
+
+/* Tables */
+.tbl-wrap{overflow-x:auto;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:.9rem;background:var(--surface);border-radius:10px;overflow:hidden;box-shadow:var(--shadow)}
+th,td{padding:9px 12px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+thead th{background:#0f766e;color:#fff;font-weight:600;font-size:.82rem;letter-spacing:.02em}
+tbody tr:nth-child(even){background:#f8fafc}
+tbody tr:hover{background:var(--accent-bg)}
+.win{color:var(--teal-d);font-weight:700}
+
+/* KPI grid */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;margin:18px 0}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:var(--shadow)}
+.kpi .v{font-size:1.5rem;font-weight:800;color:var(--teal-d);font-family:'JetBrains Mono',monospace}
+.kpi .l{font-size:.78rem;color:var(--muted);margin-top:2px}
+
+/* Code */
+pre{background:var(--code-bg);color:#e2e8f0;border-radius:12px;padding:16px 18px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:.82rem;line-height:1.55}
+code{font-family:'JetBrains Mono',monospace;font-size:.86em;background:#eef2f6;padding:1px 6px;border-radius:5px;color:#0b5750}
+pre code{background:none;padding:0;color:inherit}
+
+/* References */
+ol.refs{padding-left:1.2rem}
+ol.refs li{margin:.6rem 0;font-size:.9rem;color:#1e293b}
+ol.refs li::marker{color:var(--teal);font-weight:700}
+
+/* Footer */
+footer{background:#0f172a;color:#cbd5e1;padding:34px 0;font-size:.85rem}
+footer a{color:#5eead4}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:640px){.two{grid-template-columns:1fr}}
+.steps{counter-reset:s;list-style:none;padding:0}
+.steps li{position:relative;padding:4px 0 14px 44px;border-left:2px solid var(--line);margin-left:14px}
+.steps li::before{counter-increment:s;content:counter(s);position:absolute;left:-15px;top:0;width:28px;height:28px;background:var(--teal);color:#fff;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:.85rem}
+.steps li:last-child{border-left-color:transparent}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Álgebra Lineal y Multilineal · gmc08_act3</div>
+    <h1>Sistemas sobredimensionados y ajuste de curvas en el cribado computacional de fármacos</h1>
+    <p class="lede">Cómo los mínimos cuadrados convierten medidas ruidosas de concentración–tiempo en parámetros farmacocinéticos fiables para priorizar candidatos farmacológicos en el proyecto <strong>F@armaTec en línea</strong>.</p>
+    <div class="meta">
+      <span>👤 Niels Victor Pacheco Barrios</span>
+      <span>📅 08/06/2026</span>
+      <span>🎓 Grado en Matemáticas Computacionales · UNIR</span>
+      <span>🧪 Caso: perfilado PK <em>in vitro/in silico</em></span>
+    </div>
+  </div>
+</header>
+
+<nav class="toc">
+  <div class="wrap">
+    <a href="#contexto">1 · Contexto</a>
+    <a href="#problema">2 · Problema</a>
+    <a href="#solucion">3 · Solución matemática</a>
+    <a href="#resultados">4 · Resultados</a>
+    <a href="#discusion-mat">5 · Discusión matemática</a>
+    <a href="#discusion-farma">6 · Impacto y límites</a>
+    <a href="#repro">7 · Reproducibilidad</a>
+    <a href="#refs">8 · Referencias</a>
+  </div>
+</nav>
+
+<!-- 1 -->
+<section id="contexto">
+  <div class="wrap">
+    <span class="tag">Tema y justificación</span>
+    <h2>1. El cribado computacional necesita estimar parámetros, no solo medirlos</h2>
+    <p>En las primeras fases del descubrimiento de fármacos, una empresa como <strong>F@armaTec en línea</strong> evalúa miles de moléculas candidatas y debe descartar rápidamente las que tienen un comportamiento farmacocinético (PK) desfavorable. El perfilado PK temprano —estimar cuánto dura un fármaco en el organismo, cómo se distribuye y a qué velocidad se elimina— es hoy un filtro central del <em>cribado computacional</em> y de los modelos de IA para ADME/PK <a href="#r4">[4]</a>.</p>
+    <p>El mercado del descubrimiento <em>in silico</em> pasó de <strong>3,61&nbsp;mil M$ en 2024</strong> a una proyección de 7,22&nbsp;mil M$ en 2030, impulsado por modelos de IA que predicen propiedades PK <a href="#r4">[4]</a>. Y un cambio regulatorio reciente —el anuncio de la FDA (abril 2025) de reducir el uso obligatorio de ensayos en animales— aumenta la presión para que estos modelos aporten <strong>estimaciones probabilísticas con incertidumbre</strong>, no solo un número <a href="#r4">[4]</a>.</p>
+    <div class="callout">
+      <h4>¿Por qué aquí aparece el álgebra lineal?</h4>
+      <p>Cada candidato genera un conjunto de medidas de concentración plasmática en distintos instantes. Como hay <strong>más medidas que parámetros del modelo</strong>, el problema se plantea como un <strong>sistema lineal sobredimensionado</strong> \(A\mathbf{x}=\mathbf{b}\) sin solución exacta, que se resuelve por <strong>mínimos cuadrados</strong>. Es exactamente la herramienta de esta actividad: <em>aprender de la experiencia</em> (los datos) ajustando un modelo.</p>
+    </div>
+    <p class="muted">Trabajos muy recientes confirman la vigencia del tema: <em>BayesCurveFit</em> (bioRxiv, 2025) aborda precisamente el ajuste de curvas dosis/respuesta en cribado temprano cuando los datos son escasos y ruidosos, señalando que los mínimos cuadrados ordinarios fallan ante <em>outliers</em> y proponiendo una alternativa bayesiana <a href="#r3">[3]</a>. Esto sitúa los mínimos cuadrados como la <strong>línea base</strong> obligada sobre la que se construye la investigación actual.</p>
+  </div>
+</section>
+
+<!-- 2 -->
+<section id="problema">
+  <div class="wrap">
+    <span class="tag">Criterio 1 · Planteamiento</span>
+    <h2>2. Planteamiento técnico del problema</h2>
+    <p>Se administra al candidato <strong>F@T-217</strong> una dosis intravenosa en bolo de \(D = 500\) mg y se mide la concentración plasmática \(C(t_i)\) en \(n=11\) instantes. Bajo cinética de eliminación de primer orden (un compartimento), el modelo teórico es:</p>
+    <div class="eq">$$ C(t) = C_0\, e^{-k\,t} $$</div>
+    <p>donde \(C_0\) (mg/L) es la concentración extrapolada a \(t=0\) y \(k\) (h\(^{-1}\)) la constante de eliminación. El reto: <strong>estimar \(C_0\) y \(k\)</strong> a partir de medidas afectadas por ruido bioanalítico (\(\approx 8\%\), heterocedástico). De ellos se derivan los descriptores de decisión del cribado: semivida \(t_{1/2}\), área bajo la curva (AUC), volumen de distribución \(V_d\) y aclaramiento \(CL\).</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>t (h)</th><th>0.25</th><th>0.5</th><th>1.0</th><th>1.5</th><th>2.0</th><th>3.0</th><th>4.0</th><th>6.0</th><th>8.0</th><th>10.0</th><th>12.0</th></tr></thead>
+        <tbody><tr><td>C (mg/L)</td><td>82.35</td><td>83.97</td><td>70.17</td><td>60.33</td><td>48.72</td><td>30.72</td><td>21.63</td><td>12.13</td><td>5.31</td><td>3.07</td><td>1.73</td></tr></tbody>
+      </table>
+    </div>
+    <p class="muted">Los datos son sintéticos, generados con parámetros <em>verdaderos</em> conocidos (\(C_0=100\), \(k=0.35\)) más ruido controlado y semilla fija, para poder <strong>verificar objetivamente</strong> qué método los recupera mejor (ver §4 y §7). En un escenario real estos puntos provendrían de ensayos LC-MS/MS y de repositorios PK públicos como PK-DB o ChEMBL.</p>
+  </div>
+</section>
+
+<!-- 3 -->
+<section id="solucion">
+  <div class="wrap">
+    <span class="tag">Criterio 2 · Solución</span>
+    <h2>3. Solución: dos caminos por mínimos cuadrados</h2>
+
+    <h3>3.1. Vía A — Linealización y sistema sobredimensionado</h3>
+    <p>Tomando logaritmos, el modelo exponencial se vuelve lineal en los parámetros:</p>
+    <div class="eq">$$ \ln C(t) = \ln C_0 - k\,t $$</div>
+    <p>Con \(\mathbf{x}=(\ln C_0,\;k)^\top\) y \(b_i=\ln C(t_i)\), cada medida es una ecuación; al haber 11 ecuaciones y 2 incógnitas el sistema es <strong>sobredimensionado</strong>:</p>
+    <div class="eq">$$ A\mathbf{x}=\mathbf{b},\qquad A=\begin{pmatrix}1 & -t_1\\ \vdots & \vdots\\ 1 & -t_{11}\end{pmatrix}\in\mathbb{R}^{11\times2},\quad \mathbf{b}=\begin{pmatrix}\ln C(t_1)\\ \vdots\\ \ln C(t_{11})\end{pmatrix}$$</div>
+    <p>No existe \(\mathbf{x}\) que satisfaga todas las ecuaciones. La solución de mínimos cuadrados minimiza \(\lVert A\mathbf{x}-\mathbf{b}\rVert_2^2\) y se caracteriza por las <strong>ecuaciones normales</strong>:</p>
+    <div class="eq">$$ A^\top A\,\hat{\mathbf{x}} = A^\top \mathbf{b}\;\;\Longrightarrow\;\; \hat{\mathbf{x}}=(A^\top A)^{-1}A^\top \mathbf{b} $$</div>
+    <p>Por estabilidad numérica resolvemos también mediante <strong>factorización QR</strong> (\(A=QR\) con \(Q\) ortogonal y \(R\) triangular superior), que evita formar \(A^\top A\) y elevar al cuadrado el número de condición:</p>
+    <div class="eq">$$ A=QR \;\Longrightarrow\; R\,\hat{\mathbf{x}} = Q^\top \mathbf{b} $$</div>
+    <p>Ambas vías dan el mismo resultado en este problema bien condicionado (\(\hat{\mathbf{x}}\) idéntica a 5 decimales), como era de esperar.</p>
+
+    <h3>3.2. Vía B — Ajuste de curvas no lineal (Levenberg–Marquardt)</h3>
+    <p>La linealización es cómoda pero <em>cambia el problema</em>: minimiza el error en \(\ln C\), no en \(C\). El ajuste correcto minimiza el residuo en la escala original, un problema de <strong>mínimos cuadrados no lineales</strong>:</p>
+    <div class="eq">$$ \min_{C_0,k}\;\sum_{i=1}^{n}\bigl(C(t_i)-C_0 e^{-k t_i}\bigr)^2 $$</div>
+    <p>Se resuelve iterativamente con el algoritmo de <strong>Levenberg–Marquardt</strong> (interpolación entre Gauss–Newton y descenso de gradiente), una técnica estándar en software PK clásico <a href="#r1">[1]</a><a href="#r2">[2]</a>. Como punto de arranque usamos la solución lineal de la Vía A: la solución del sistema sobredimensionado <em>inicializa</em> y acelera el ajuste no lineal.</p>
+
+    <figure>
+      <img src="assets/fig1_ajuste_lineal.png" alt="Ajuste del perfil concentración-tiempo en escala lineal con las dos curvas">
+      <figcaption>Figura 1. Medidas y ambos ajustes en escala lineal. La curva no lineal (rojo) sigue mejor los puntos de concentración alta.</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/fig2_semilog.png" alt="Mismo ajuste en escala semilogarítmica">
+      <figcaption>Figura 2. En escala semilogarítmica la cinética de primer orden es una recta; aquí se ve por qué la linealización es atractiva, pero también cómo amplifica el peso de las concentraciones bajas.</figcaption>
+    </figure>
+    <figure>
+      <img src="assets/fig3_residuos.png" alt="Residuos del ajuste no lineal frente al tiempo">
+      <figcaption>Figura 3. Residuos del ajuste no lineal: dispersos en torno a cero y sin patrón sistemático, lo que valida la elección del modelo.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- 4 -->
+<section id="resultados">
+  <div class="wrap">
+    <span class="tag">Resultados verificados</span>
+    <h2>4. Resultados numéricos</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="v">1.99 h</div><div class="l">Semivida t<sub>1/2</sub> (no lineal)</div></div>
+      <div class="kpi"><div class="v">5.21 L</div><div class="l">Volumen distribución V<sub>d</sub></div></div>
+      <div class="kpi"><div class="v">1.81 L/h</div><div class="l">Aclaramiento CL</div></div>
+      <div class="kpi"><div class="v">0.9927</div><div class="l">R² (escala original)</div></div>
+    </div>
+    <p>Comparación de la recuperación de los parámetros frente a los valores verdaderos (\(C_0=100\), \(k=0.35\)):</p>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Método</th><th>Ĉ₀ (mg/L)</th><th>k̂ (h⁻¹)</th><th>Error rel. k</th><th>Error rel. C₀</th><th>Bondad</th></tr></thead>
+        <tbody>
+          <tr><td>Verdadero</td><td>100.00</td><td>0.3500</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><td>MC lineal (log) — normales/QR</td><td>93.42</td><td>0.3420</td><td>2.30 %</td><td>6.58 %</td><td>R²<sub>log</sub>=0.9968</td></tr>
+          <tr><td>MC no lineal (Lev.–Marq.)</td><td class="win">96.01</td><td class="win">0.3478</td><td class="win">0.62 %</td><td class="win">3.99 %</td><td>R²=0.9927, RMSE=2.62</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>El número de condición de \(A\) es \(\kappa(A)=8.99\) (problema bien condicionado); el de \(A^\top A\) es \(80.78\approx\kappa(A)^2\), lo que ilustra cuantitativamente por qué QR es preferible cuando \(\kappa(A)\) es grande. La incertidumbre asintótica del ajuste no lineal es \(SE_k=0.018\) h\(^{-1}\).</p>
+  </div>
+</section>
+
+<!-- 5 -->
+<section id="discusion-mat">
+  <div class="wrap">
+    <span class="tag">Criterio 3 · Discusión (vista matemática)</span>
+    <h2>5. Discusión matemática rigurosa</h2>
+    <p><strong>El estimador lineal está sesgado.</strong> Aunque la linealización da un \(R^2_{\log}\) altísimo (0.9968), recupera \(k\) con un 2.3% de error frente al 0.62% del ajuste no lineal. La razón es precisa: al minimizar \(\sum(\ln C_i-\widehat{\ln C_i})^2\) se minimiza el <strong>error relativo</strong>, no el absoluto. El logaritmo comprime las concentraciones altas y dilata las bajas, de modo que los puntos de la cola (de menor relevancia y peor relación señal/ruido) reciben un peso desproporcionado. Formalmente, el ruido aditivo gaussiano sobre \(C\) se convierte en ruido <strong>no gaussiano y heterocedástico</strong> sobre \(\ln C\), violando las hipótesis de Gauss–Markov.</p>
+    <p><strong>Existencia y unicidad.</strong> La solución de mínimos cuadrados es única siempre que \(A\) tenga rango columna completo (\(\mathrm{rg}(A)=2\)), lo que aquí se cumple porque los \(t_i\) no son todos iguales. Geométricamente, \(\hat{\mathbf x}\) es la proyección ortogonal de \(\mathbf b\) sobre el subespacio columna de \(A\); el residuo \(\mathbf b-A\hat{\mathbf x}\) es ortogonal a dicho subespacio, que es justo el contenido de las ecuaciones normales.</p>
+    <p><strong>Condicionamiento y método.</strong> Las ecuaciones normales requieren formar \(A^\top A\), cuyo número de condición es \(\kappa(A)^2\): aquí pasa de 8.99 a 80.78. En problemas peor condicionados (p. ej. muchos puntos agrupados o modelos multiexponenciales) esto provoca pérdida de precisión, y por eso la <strong>factorización QR</strong> —o la SVD— es el método numéricamente recomendable. Ambos coincidieron aquí porque el problema es benigno.</p>
+    <div class="callout">
+      <h4>Conclusión matemática</h4>
+      <p>La linealización es un excelente <em>inicializador</em> barato, pero la estimación de referencia debe ser el <strong>ajuste no lineal por mínimos cuadrados</strong>, idealmente <em>ponderado</em> (mínimos cuadrados pesados, \(w_i\propto 1/\sigma_i^2\)) para tratar la heterocedasticidad del ensayo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 6 -->
+<section id="discusion-farma">
+  <div class="wrap">
+    <span class="tag">Criterio 3 · Discusión (impacto farmacológico)</span>
+    <h2>6. Impacto en el cribado y mis dudas como perfil matemático</h2>
+    <p>Para F@armaTec, una \(t_{1/2}\approx 2\) h y un \(CL\approx1.8\) L/h sitúan a F@T-217 como un compuesto de eliminación moderadamente rápida: útil para decidir si avanza, si requiere reformulación o si se descarta. Un error del 2% en \(k\) puede parecer pequeño, pero se <strong>propaga</strong> a \(t_{1/2}=\ln 2/k\) y a la posología, por lo que elegir bien el método sí tiene consecuencias de decisión.</p>
+    <p>Honrando la pauta de la actividad, identifico explícitamente los puntos donde <strong>mi visión matemática es limitada y debería consultar a un farmacólogo</strong>:</p>
+    <div class="two">
+      <div class="callout q"><h4>Sobre el modelo</h4><p>¿Es realista un solo compartimento, o el perfil real exige un modelo <strong>bi-exponencial</strong> (distribución + eliminación)? Eso cambiaría \(A\) y el número de parámetros.</p></div>
+      <div class="callout q"><h4>Sobre el muestreo</h4><p>¿Están los tiempos \(t_i\) bien elegidos? En cribado real los datos son <strong>escasos y con outliers</strong>, justo el régimen donde los MC ordinarios flaquean y se recomiendan enfoques bayesianos <a href="#r3">[3]</a>.</p></div>
+      <div class="callout q"><h4>Sobre el ruido</h4><p>Asumí ruido proporcional del 8%. ¿Cuál es el modelo de error real del ensayo LC-MS/MS? De ello depende la <strong>ponderación</strong> correcta.</p></div>
+      <div class="callout q"><h4>Sobre la decisión</h4><p>¿Qué umbrales de \(t_{1/2}\), \(CL\) o AUC usa la empresa para priorizar? Sin ese criterio clínico, la matemática estima pero no decide.</p></div>
+    </div>
+    <p class="muted">Estas preguntas no son lagunas a ocultar, sino el modo correcto en que un perfil matemático colabora con uno farmacológico: yo aporto un estimador con incertidumbre cuantificada; el dominio aporta el modelo mecanístico y los umbrales de decisión.</p>
+  </div>
+</section>
+
+<!-- 7 -->
+<section id="repro">
+  <div class="wrap">
+    <span class="tag">Criterio 4 · Transparencia</span>
+    <h2>7. Reproducibilidad, datos y herramientas</h2>
+    <p>Todos los resultados de este sitio son reproducibles. El cálculo se realizó en Python con <code>NumPy</code> (álgebra lineal: <code>linalg.qr</code>, <code>linalg.solve</code>), <code>SciPy</code> (<code>optimize.curve_fit</code>, Levenberg–Marquardt) y <code>Matplotlib</code> (figuras), con semilla aleatoria fija <code>20260608</code>.</p>
+    <pre><code># Núcleo del método (ver assets/pk_fit.py para el script completo)
+A = np.column_stack([np.ones(n), -t])      # sistema sobredimensionado
+Q, R = np.linalg.qr(A)                      # factorización QR
+x_qr = np.linalg.solve(R, Q.T @ np.log(C)) # MC lineal estable
+popt, pcov = curve_fit(model, t, C, p0=x_qr)  # MC no lineal (Lev.-Marq.)</code></pre>
+    <p><strong>Datos:</strong> sintéticos con parámetros verdaderos conocidos (para validar la recuperación). En producción provendrían de bioanalítica LC-MS/MS y de bases públicas como <a href="https://pk-db.com" target="_blank" rel="noopener">PK-DB</a> y <a href="https://www.ebi.ac.uk/chembl/" target="_blank" rel="noopener">ChEMBL</a>.</p>
+    <div class="callout warn">
+      <h4>Uso de IA — declaración de transparencia</h4>
+      <p>Este trabajo se elaboró con asistencia de un modelo de IA (Claude, de Anthropic) para estructurar el documento, redactar y generar el código de cálculo y el sitio web. El planteamiento matemático, la verificación de los resultados numéricos y la revisión final son responsabilidad del autor. Bibliotecas: NumPy, SciPy, Matplotlib; tipografías de Google Fonts; renderizado de ecuaciones con MathJax.</p>
+    </div>
+    <p class="muted">Archivos del proyecto: <code>index.html</code> (este sitio), <code>assets/pk_fit.py</code> (script), <code>assets/resultados.json</code> (valores), <code>assets/fig1–3.png</code> (figuras).</p>
+  </div>
+</section>
+
+<!-- 8 -->
+<section id="refs">
+  <div class="wrap">
+    <span class="tag">Bibliografía</span>
+    <h2>8. Referencias</h2>
+    <ol class="refs">
+      <li id="r1">Metzler, C. M., et al. <em>Curve fitting and modeling in pharmacokinetics: NONLIN and FUNFIT.</em> Journal of Pharmacokinetics and Biopharmaceutics. <a href="https://link.springer.com/article/10.1007/BF01061732" target="_blank" rel="noopener">Springer</a></li>
+      <li id="r2">Iterative non-linear least squares regression for pharmacokinetic parameter determination (Gauss–Newton / Marquardt / simplex). <a href="https://pubmed.ncbi.nlm.nih.gov/7319666/" target="_blank" rel="noopener">PubMed 7319666</a></li>
+      <li id="r3">BayesCurveFit: <em>Enhancing Curve Fitting for Early-Stage Compound Screening Using Bayesian Inference.</em> bioRxiv, 2025. <a href="https://www.biorxiv.org/content/10.1101/2025.02.23.639769v2" target="_blank" rel="noopener">bioRxiv 2025.02.23.639769</a> · <a href="https://pypi.org/project/bayescurvefit/" target="_blank" rel="noopener">paquete PyPI</a></li>
+      <li id="r4">Editorial: <em>Pharmacokinetics modeling in the Artificial Intelligence Era.</em> Frontiers in Drug Discovery, 2025. <a href="https://www.frontiersin.org/journals/drug-discovery/articles/10.3389/fddsv.2025.1636070/full" target="_blank" rel="noopener">Frontiers</a> · véase también <em>Trends and Future Prospective of In Silico Models for ADME</em> (Pharmaceutics, 2023) <a href="https://www.mdpi.com/1999-4923/15/11/2619" target="_blank" rel="noopener">MDPI</a></li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div>
+      <strong>gmc08_act3</strong> · Álgebra Lineal y Multilineal · UNIR<br>
+      Niels Victor Pacheco Barrios — 08/06/2026
+    </div>
+    <div>
+      Sistemas sobredimensionados · Mínimos cuadrados · QR · Levenberg–Marquardt<br>
+      <span class="muted" style="color:#94a3b8">Datos sintéticos reproducibles · semilla 20260608</span>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
